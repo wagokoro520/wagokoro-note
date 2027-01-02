@@ -47,10 +47,78 @@ body {
 <section aria-labelledby="intro-video-heading" style="max-width:540px;margin:32px auto;text-align:center;">
 <h2 id="intro-video-heading" style="font-size:1.3em;">ごつおの自己紹介</h2>
 <div style="width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#35483b;">
-<iframe src="https://www.youtube-nocookie.com/embed/pE5lte5z6bs" title="ごつおの自己紹介｜これまでの経験、今の活動、これからの想い" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen style="display:block;width:100%;height:100%;border:0;"></iframe>
+<iframe id="intro-player" src="https://www.youtube-nocookie.com/embed/pE5lte5z6bs?enablejsapi=1&amp;origin=https%3A%2F%2Fwagokoro520.github.io" title="ごつおの自己紹介｜これまでの経験、今の活動、これからの想い" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen style="display:block;width:100%;height:100%;border:0;"></iframe>
 </div>
-<p style="margin:12px 0 0;font-size:0.9em;"><a href="https://youtu.be/pE5lte5z6bs" target="_blank" rel="noopener noreferrer" style="color:#35483b;">YouTubeで見る</a></p>
+<p style="margin:12px 0 0;font-size:0.9em;"><a id="intro-youtube" href="https://youtu.be/pE5lte5z6bs" target="_blank" rel="noopener noreferrer" style="color:#35483b;">YouTubeで見る</a></p>
+<p style="margin:20px 0 0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+<a id="intro-trial" href="https://chatgpt.com/share/6b2fa49d-ce30-83ec-be72-7bbd601bf40c" style="display:inline-block;background:#35483b;color:white;padding:12px 18px;border-radius:10px;text-decoration:none;">和芯ノートを試す</a>
+<a id="intro-line" href="https://lin.ee/VE3dJbud" style="display:inline-block;background:#fff;color:#35483b;padding:12px 18px;border:1px solid #35483b;border-radius:10px;text-decoration:none;">ごつおとつながる（LINE公式）</a>
+</p>
 </section>
+<script>
+(function () {
+  const videoId = 'pE5lte5z6bs';
+  const playerElement = document.getElementById('intro-player');
+  const milestones = [25, 50, 75];
+  const sent = new Set();
+  let player, timer;
+  const send = (name, extra = {}) => gtag('event', name, {
+    video_id: videoId, video_title: 'ごつおの自己紹介', ...extra
+  });
+  const once = (name, extra) => {
+    if (sent.has(name)) return;
+    sent.add(name);
+    send(name, extra);
+  };
+  const checkProgress = () => {
+    if (!player || !sent.has('intro_video_start')) return;
+    const duration = player.getDuration();
+    if (!(duration > 0)) return;
+    const percent = player.getCurrentTime() / duration * 100;
+    milestones.forEach(n => {
+      if (percent >= n) once('intro_video_' + n, {video_percent:n});
+    });
+  };
+  const stop = () => { clearInterval(timer); timer = undefined; };
+  const connectPlayer = () => {
+    if (player || !window.YT || !YT.Player) return;
+    player = new YT.Player(playerElement, {events: {
+      onStateChange: e => {
+        if (e.data === YT.PlayerState.PLAYING) {
+          once('intro_video_start', {video_percent:0});
+          stop();
+          checkProgress();
+          timer = setInterval(checkProgress, 1000);
+        } else {
+          checkProgress();
+          stop();
+          if (e.data === YT.PlayerState.ENDED && sent.has('intro_video_start')) {
+            once('intro_video_complete', {video_percent:100});
+          }
+        }
+      }
+    }});
+  };
+  if (window.YT && YT.Player) connectPlayer();
+  else {
+    const previousReady = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () {
+      try { if (typeof previousReady === 'function') previousReady(); }
+      finally { connectPlayer(); }
+    };
+    const api = document.createElement('script');
+    api.src = 'https://www.youtube.com/iframe_api';
+    api.async = true;
+    document.head.appendChild(api);
+  }
+  document.getElementById('intro-youtube').addEventListener('click', () => send('intro_youtube_click'));
+  document.getElementById('intro-trial').addEventListener('click', () => {
+    gtag('event','quick_start_click',{version:'free_1_5',method:'shared_chat',placement:'intro_video'});
+    send('intro_trial_click');
+  });
+  document.getElementById('intro-line').addEventListener('click', () => send('intro_line_click'));
+})();
+</script>
 <hr style="border:0;border-top:1px solid #cbd5c8;max-width:420px;margin:32px auto;">
 <img src="3C266EA9-8DB8-424E-9DB7-9C24BD4B6CBF.png" alt="和芯ノート体験版。日常の「ん？」から、ほんまの自分の想いに出会う。" style="display:block;width:100%;max-width:540px;height:auto;margin:24px auto;border-radius:12px;">
 <hr style="border:0;border-top:1px solid #cbd5c8;max-width:420px;"><h3>うまく開けないとき（従来の体験方法）</h3><p>ChatGPTを、あなたの気持ちを一緒に考える<br>対話相手にするための文章をコピーします。</p><p style="font-size:0.9em;">和芯ノートの運営者に、あなたとAIとの会話内容が送られることはありません。</p>
